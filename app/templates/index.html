@@ -1,0 +1,903 @@
+{% extends "base.html" %}
+{% block body %}
+
+<script>
+  /* Start in light mode unless the user chose dark before, so the first click of the theme button switches to dark. */
+  (function () { var d = document.documentElement; if (d.dataset.theme !== 'dark') d.dataset.theme = 'light'; })();
+</script>
+
+<style>
+  /* ===== Upload page. Everything is scoped to pages that contain .home, so the result page is unaffected. ===== */
+
+  /* ---- Colour tokens: light (default) and dark ---- */
+  body:has(.home) {
+    --gut: clamp(16px, 3vw, 72px);
+    --bg: #f4f7fb;
+    --wash1: #dff3f1;
+    --wash2: #fcebdd;
+    --wash3: #e4ebfa;
+    --wash4: #f3eafa;
+    --card: rgba(255, 255, 255, .93);
+    --card-line: rgba(203, 219, 230, .85);
+    --shadow: 0 12px 34px rgba(24, 52, 74, .07);
+    --ink: #142b3b;
+    --head: #112b40;
+    --muted: #5b6f82;
+    --label: #4c6071;
+    --teal: #087f8c;
+    --teal-dark: #06616b;
+    --teal-soft: #e6f6f6;
+    --field: #fbfdff;
+    --field-line: #cbd7e1;
+    --drop-from: #f3fbfb;
+    --drop-to: #fbfdff;
+    --drop-line: #a8c7d0;
+    --hero-tint: #e8f7f6;
+    --steps-tint: #eef6fd;
+    --grades-tint: #fdf3ea;
+    --note-bg: #fff7e6;
+    --note-line: #f1dcb0;
+    --note-ink: #6b5120;
+    --bar: #112b40;
+    background: radial-gradient(ellipse 45% 40% at 6% 10%, var(--wash1) 0, transparent 70%),
+      radial-gradient(ellipse 40% 38% at 96% 8%, var(--wash2) 0, transparent 70%),
+      radial-gradient(ellipse 50% 45% at 80% 100%, var(--wash3) 0, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 10% 95%, var(--wash4) 0, transparent 70%), var(--bg);
+    background-attachment: fixed;
+    color: var(--ink);
+    transition: background-color .3s, color .3s;
+  }
+
+  :root[data-theme="dark"] body:has(.home) {
+    --bg: #0a1522;
+    --wash1: #0f3036;
+    --wash2: #2e1f1a;
+    --wash3: #16223e;
+    --wash4: #24193a;
+    --card: rgba(17, 31, 49, .92);
+    --card-line: #26394f;
+    --shadow: 0 14px 36px rgba(0, 0, 0, .35);
+    --ink: #e6eef8;
+    --head: #f3f7fd;
+    --muted: #9db0c4;
+    --label: #b3c4d6;
+    --teal: #2fc2c4;
+    --teal-dark: #5fd9d6;
+    --teal-soft: #12363b;
+    --field: #0e1c2c;
+    --field-line: #2f4660;
+    --drop-from: #10262f;
+    --drop-to: #111f31;
+    --drop-line: #2e6a71;
+    --hero-tint: #12343a;
+    --steps-tint: #142a45;
+    --grades-tint: #33261b;
+    --note-bg: #2c2416;
+    --note-line: #5c4a24;
+    --note-ink: #f1dcae;
+    --bar: #07101b;
+  }
+
+  :root[data-theme="dark"] body:has(.home) select {
+    color-scheme: dark;
+  }
+
+  /* ---- Header: large title, theme button on the right ---- */
+  body:has(.home) .bar {
+    background: var(--bar);
+    transition: background .3s;
+  }
+
+  body:has(.home) .bar-in {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    min-height: clamp(64px, 5vw, 92px);
+    padding: 10px var(--gut);
+  }
+
+  body:has(.home) .brand {
+    display: flex;
+    align-items: center;
+    gap: .6em;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    min-height: 0;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    font-size: clamp(20px, 0.9vw + 11px, 32px);
+  }
+
+  body:has(.home) .brand svg {
+    width: 1.7em;
+    height: 1.7em;
+    flex: none;
+  }
+
+  body:has(.home) .bar-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  body:has(.home) .theme-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: clamp(40px, 2.4vw, 50px);
+    padding: 0 16px;
+    border: 1px solid rgba(255, 255, 255, .25);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .08);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    font-size: clamp(14px, 0.4vw + 9px, 18px);
+    cursor: pointer;
+    transition: background .2s;
+  }
+
+  body:has(.home) .theme-btn:hover {
+    background: rgba(255, 255, 255, .16);
+  }
+
+  body:has(.home) .theme-btn svg {
+    width: 1.2em;
+    height: 1.2em;
+  }
+
+  body:has(.home) .theme-btn::after {
+    content: "Dark mode";
+  }
+
+  :root[data-theme="dark"] body:has(.home) .theme-btn::after {
+    content: "Light mode";
+  }
+
+  body:has(.home) .theme-btn .i-sun {
+    display: none;
+  }
+
+  :root[data-theme="dark"] body:has(.home) .theme-btn .i-sun {
+    display: block;
+  }
+
+  :root[data-theme="dark"] body:has(.home) .theme-btn .i-moon {
+    display: none;
+  }
+
+  body:has(.home) .theme-btn:focus-visible {
+    outline: 3px solid #f2b544;
+    outline-offset: 3px;
+  }
+
+  body:has(.home) main {
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: clamp(16px, 2vw, 36px) var(--gut);
+    min-height: calc(100vh - 140px);
+    display: flex;
+    flex-direction: column;
+  }
+
+  body:has(.home) .foot {
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0 var(--gut) 20px;
+    color: var(--muted);
+    font-size: clamp(13px, 0.4vw + 8px, 19px);
+    text-align: center;
+  }
+
+  /* ---- Page ---- */
+  .home {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    font-size: clamp(17px, 0.62vw + 9px, 28px);
+  }
+
+  /* everything below scales with the screen */
+  .home * {
+    box-sizing: border-box;
+  }
+
+  .home .alert {
+    margin: 0 0 1em;
+  }
+
+  .home-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+    gap: clamp(16px, 1.6vw, 36px);
+    align-items: start;
+  }
+
+  .home-main,
+  .home-side {
+    display: grid;
+    gap: clamp(16px, 1.6vw, 36px);
+    min-width: 0;
+  }
+
+  .home-card {
+    background: var(--card);
+    border: 1px solid var(--card-line);
+    border-radius: 1em;
+    box-shadow: var(--shadow);
+    padding: 1.5em;
+    transition: background .3s, border-color .3s;
+  }
+
+  .hero {
+    background: linear-gradient(115deg, var(--card) 40%, var(--hero-tint) 100%);
+    border-top: 4px solid var(--teal);
+  }
+
+  .details {
+    border-top: 4px solid #7aa7c7;
+  }
+
+  .steps-card {
+    background: linear-gradient(160deg, var(--card) 55%, var(--steps-tint) 100%);
+    border-top: 4px solid #4f8fc0;
+  }
+
+  .grades-card {
+    background: linear-gradient(160deg, var(--card) 55%, var(--grades-tint) 100%);
+    border-top: 4px solid #de8a3c;
+  }
+
+  .home h1 {
+    margin: 0 0 .3em;
+    font-size: 2.3em;
+    line-height: 1.1;
+    letter-spacing: -.03em;
+    color: var(--head);
+  }
+
+  .home .lead {
+    margin: 0;
+    max-width: 64ch;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .home h2 {
+    margin: 0 0 .9em;
+    font-size: 1.08em;
+    color: var(--head);
+  }
+
+  .home h2 small {
+    font-weight: 400;
+    color: var(--muted);
+    font-size: .8em;
+    margin-left: .4em;
+  }
+
+  /* Upload card */
+  .upload {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1.6em;
+    align-items: center;
+    border: 2px dashed var(--drop-line);
+    border-radius: 1em;
+    padding: 1.3em 1.6em;
+    background: linear-gradient(120deg, var(--drop-from), var(--drop-to));
+    transition: border-color .2s, background .2s;
+  }
+
+  .upload:hover,
+  .upload.over {
+    border-color: var(--teal);
+  }
+
+  .upload.has-photo {
+    border-style: solid;
+    border-color: var(--teal);
+  }
+
+  .home .lens {
+    position: relative;
+    display: block;
+    width: clamp(130px, 11vw, 240px);
+    aspect-ratio: 1;
+    cursor: pointer;
+    margin: 8px;
+  }
+
+  .home .lens-ring {
+    position: absolute;
+    inset: -8px;
+    border: 2px dashed var(--teal);
+    opacity: .5;
+    border-radius: 50%;
+    animation: home-spin 60s linear infinite;
+  }
+
+  .home .lens-glass {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #0b1520;
+    box-shadow: 0 0 0 5px var(--card), 0 10px 26px rgba(18, 43, 64, .25);
+  }
+
+  .home .lens-art,
+  .home .lens-glass img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .home .lens-glass img {
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity .4s;
+  }
+
+  .home .lens-art {
+    transition: opacity .3s;
+  }
+
+  .upload.has-photo .lens-art {
+    opacity: 0;
+  }
+
+  .upload.has-photo .lens-glass img {
+    opacity: 1;
+  }
+
+  .home .lens input[type=file] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .home .lens:focus-within .lens-glass {
+    outline: 3px solid #f2b544;
+    outline-offset: 4px;
+  }
+
+  .home .lens-scan {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 35%;
+    opacity: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent, rgba(8, 127, 140, .45) 85%, #43d8d0);
+  }
+
+  .upload.scanning .lens-scan {
+    opacity: 1;
+    animation: home-scan 1.5s ease-in-out infinite alternate;
+  }
+
+  .upload.scanning .lens-ring {
+    animation-duration: 4s;
+    opacity: 1;
+  }
+
+  .vessels path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: home-draw 1.4s ease-out forwards;
+  }
+
+  .vessels path:nth-child(n+3) {
+    animation-delay: .25s;
+  }
+
+  .vessels path:nth-child(n+5) {
+    animation-delay: .5s;
+  }
+
+  .upload-text h2 {
+    margin-bottom: .4em;
+  }
+
+  .lens-title {
+    margin: 0 0 .25em;
+    font-weight: 700;
+    font-size: 1.05em;
+    overflow-wrap: anywhere;
+  }
+
+  .lens-meta {
+    margin: 0 0 1em;
+    color: var(--muted);
+    font-size: .9em;
+  }
+
+  .pick {
+    display: inline-flex;
+    align-items: center;
+    padding: .6em 1.1em;
+    border: 1px solid var(--teal);
+    border-radius: .65em;
+    background: var(--card);
+    color: var(--teal-dark);
+    font-weight: 700;
+    font-size: .92em;
+    cursor: pointer;
+  }
+
+  .pick:hover {
+    background: var(--teal-soft);
+  }
+
+  .home .stages {
+    display: grid;
+    gap: .55em;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .home .stages li {
+    display: flex;
+    align-items: center;
+    gap: .7em;
+    color: var(--muted);
+    font-size: .95em;
+  }
+
+  .home .stages li::before {
+    content: "";
+    width: 1em;
+    height: 1em;
+    border: 2px solid var(--card-line);
+    border-radius: 50%;
+    flex: none;
+  }
+
+  .home .stages li.now {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .home .stages li.now::before {
+    border-color: var(--teal);
+    border-top-color: transparent;
+    animation: home-spin .8s linear infinite;
+  }
+
+  .home .stages li.done {
+    color: var(--ink);
+  }
+
+  .home .stages li.done::before {
+    border-color: var(--teal);
+    background: var(--teal);
+  }
+
+  /* Patient details */
+  .fields-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1em 1.1em;
+  }
+
+  .home .field {
+    display: block;
+    color: var(--label);
+    font-size: .88em;
+    font-weight: 650;
+  }
+
+  .home .field input,
+  .home .field select {
+    display: block;
+    width: 100%;
+    height: 2.75em;
+    margin-top: .4em;
+    padding: .5em .8em;
+    border: 1px solid var(--field-line);
+    border-radius: .6em;
+    background: var(--field);
+    color: var(--ink);
+    font: inherit;
+    font-size: 1.05em;
+    font-weight: 400;
+  }
+
+  .home .field input:focus,
+  .home .field select:focus {
+    outline: none;
+    border-color: var(--teal);
+    box-shadow: 0 0 0 4px rgba(8, 127, 140, .18);
+  }
+
+  .submit-row {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    padding-top: 1.4em;
+  }
+
+  .home .go {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .6em;
+    height: 3.1em;
+    padding: 0 2em;
+    border: 0;
+    border-radius: .7em;
+    background: #087f8c;
+    color: #fff;
+    font: inherit;
+    font-weight: 750;
+    font-size: 1.02em;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(8, 127, 140, .25);
+    transition: transform .2s, background .2s;
+  }
+
+  .home .go:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: #06616b;
+  }
+
+  .home .go:disabled {
+    background: #7f919e;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  .home .go.busy::before {
+    content: "";
+    width: 1em;
+    height: 1em;
+    border: 2.5px solid #fff;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: home-spin .8s linear infinite;
+  }
+
+  .submit-note {
+    color: var(--muted);
+    font-size: .88em;
+  }
+
+  /* Right column */
+  .steps {
+    display: grid;
+    gap: .9em;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  .steps li {
+    display: grid;
+    grid-template-columns: 2.1em 1fr;
+    gap: .8em;
+    align-items: start;
+    counter-increment: step;
+  }
+
+  .steps li::before {
+    content: counter(step);
+    display: grid;
+    place-items: center;
+    width: 2.1em;
+    height: 2.1em;
+    border-radius: 50%;
+    background: var(--teal-soft);
+    color: var(--teal-dark);
+    font-weight: 800;
+  }
+
+  .steps b {
+    display: block;
+  }
+
+  .steps span {
+    color: var(--muted);
+    font-size: .9em;
+    line-height: 1.5;
+  }
+
+  .grades {
+    display: grid;
+    gap: .7em;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .grades li {
+    display: grid;
+    grid-template-columns: 1.7em 1fr auto;
+    gap: .7em;
+    align-items: center;
+    font-size: .95em;
+  }
+
+  .grades i {
+    width: 1.7em;
+    height: 1.7em;
+    border-radius: .45em;
+    display: grid;
+    place-items: center;
+    font-style: normal;
+    font-weight: 800;
+    font-size: .85em;
+    color: #fff;
+  }
+
+  .grades em {
+    font-style: normal;
+    color: var(--muted);
+    font-size: .85em;
+  }
+
+  .g0 {
+    background: #19744d;
+  }
+
+  .g1 {
+    background: #7f9c14;
+  }
+
+  .g2 {
+    background: #cf8e00;
+  }
+
+  .g3 {
+    background: #de6c1c;
+  }
+
+  .g4 {
+    background: #c0303f;
+  }
+
+  .note {
+    margin: 0;
+    padding: 1em 1.1em;
+    border-radius: .8em;
+    background: var(--note-bg);
+    border: 1px solid var(--note-line);
+    color: var(--note-ink);
+    font-size: .88em;
+    line-height: 1.55;
+  }
+
+  @keyframes home-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes home-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes home-scan {
+    from {
+      transform: translateY(-100%);
+    }
+
+    to {
+      transform: translateY(290%);
+    }
+  }
+
+  @media (max-width: 1000px) {
+    body:has(.home) main {
+      min-height: 0;
+    }
+
+    .home-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    body:has(.home) .theme-btn::after {
+      content: none;
+    }
+
+    body:has(.home) .theme-btn {
+      padding: 0 12px;
+    }
+
+    .upload {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      text-align: center;
+    }
+
+    .fields-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .submit-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .home h1 {
+      font-size: 1.9em;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+
+    .home *,
+    .home *::before {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .vessels path {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>
+
+<div class="home">
+  {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+  {% if not model_ready %}
+  <p class="alert" role="alert">No trained model found at <code>{{ model_path }}</code>. Train the model in the Kaggle
+    notebook, download <code>best_model.pt</code> and place it there. Screening is switched off until then.</p>
+  {% endif %}
+
+  <div class="home-grid">
+    <form class="home-main" id="screen-form" method="post" action="{{ url_for('screen') }}"
+      enctype="multipart/form-data">
+
+      <section class="home-card hero">
+        <h1>Screen a retina photo</h1>
+        <p class="lead">Upload one colour fundus photograph. You get a severity grade, a heatmap of the areas the model
+          looked at, and a referral recommendation you can print.</p>
+      </section>
+
+      <!-- Upload: the small retina is the drop target and shows the chosen photo -->
+      <section class="home-card">
+        <div class="upload" id="lens-card">
+          <label class="lens" for="image" id="lens">
+            <span class="lens-ring" aria-hidden="true"></span>
+            <span class="lens-glass">
+              <svg class="lens-art" viewBox="0 0 200 200" aria-hidden="true">
+                <defs>
+                  <radialGradient id="fundus" cx="62%" cy="48%" r="70%">
+                    <stop offset="0" stop-color="#E9793A" />
+                    <stop offset=".55" stop-color="#C24A22" />
+                    <stop offset="1" stop-color="#7A2413" />
+                  </radialGradient>
+                  <radialGradient id="disc" cx="50%" cy="50%" r="50%">
+                    <stop offset="0" stop-color="#FFF3C4" />
+                    <stop offset=".7" stop-color="#F6C96B" />
+                    <stop offset="1" stop-color="#E9793A" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <circle cx="100" cy="100" r="100" fill="url(#fundus)" />
+                <circle cx="78" cy="102" r="20" fill="#5E1A0E" opacity=".35" />
+                <g class="vessels" fill="none" stroke="#6B160C" stroke-linecap="round">
+                  <path pathLength="1" stroke-width="3.2" d="M138 96C120 70 92 50 52 42" />
+                  <path pathLength="1" stroke-width="3.2" d="M138 100C118 128 90 150 50 160" />
+                  <path pathLength="1" stroke-width="2.4" d="M140 94C150 70 160 48 172 30" />
+                  <path pathLength="1" stroke-width="2.4" d="M140 102C152 126 162 150 170 172" />
+                  <path pathLength="1" stroke-width="1.6" d="M110 68C96 78 80 82 60 80" />
+                  <path pathLength="1" stroke-width="1.6" d="M108 132C94 124 78 122 58 126" />
+                </g>
+                <circle cx="140" cy="98" r="19" fill="url(#disc)" />
+              </svg>
+              <img id="preview" alt="Preview of the chosen photograph" hidden>
+              <span class="lens-scan" aria-hidden="true"></span>
+            </span>
+            <input id="image" name="image" type="file" accept="image/*" required>
+          </label>
+
+          <div class="upload-text">
+            <h2>Fundus photograph</h2>
+            <div id="lens-idle">
+              <p class="lens-title" id="lens-title">Drop a photo here or choose one</p>
+              <p class="lens-meta" id="lens-meta">PNG, JPG, BMP or TIFF, up to 25 MB</p>
+              <label class="pick" for="image">Choose photo</label>
+            </div>
+            <!-- Shown while the server works: the four stages of the screening engine -->
+            <ol class="stages" id="stages" hidden aria-live="polite">
+              <li>Cropping and enhancing contrast</li>
+              <li>Grading severity</li>
+              <li>Building the heatmap</li>
+              <li>Writing the report</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="home-card details">
+        <h2>Patient details <small>optional, printed on the report</small></h2>
+        <div class="fields-grid">
+          <label class="field">Name <input name="name" autocomplete="off"></label>
+          <label class="field">Patient ID <input name="patient_id" autocomplete="off"></label>
+          <label class="field">Age <input name="age" inputmode="numeric" autocomplete="off"></label>
+          <label class="field">Sex
+            <select name="sex">
+              <option value="">Not recorded</option>
+              <option>Female</option>
+              <option>Male</option>
+              <option>Other</option>
+            </select>
+          </label>
+          <label class="field">Eye
+            <select name="eye">
+              <option value="">Not recorded</option>
+              <option>Right eye</option>
+              <option>Left eye</option>
+            </select>
+          </label>
+          <label class="field">Screened by <input name="screened_by" autocomplete="off"></label>
+        </div>
+        <div class="submit-row">
+          <button class="go" id="go" type="submit" {% if not model_ready %}disabled{% endif %}>
+            <span class="btn-label">Screen photo</span>
+          </button>
+          <span class="submit-note">Takes a few seconds. Nothing leaves this computer.</span>
+        </div>
+      </section>
+    </form>
+
+    <aside class="home-side">
+      <section class="home-card steps-card">
+        <h2>What happens to the photo</h2>
+        <ol class="steps">
+          <li>
+            <div><b>Enhance</b><span>Black borders are cropped and contrast is raised so small lesions stand out.</span>
+            </div>
+          </li>
+          <li>
+            <div><b>Grade</b><span>The model places the eye on the five-step severity scale.</span></div>
+          </li>
+          <li>
+            <div><b>Explain</b><span>A heatmap marks the regions that pushed the model towards that grade.</span></div>
+          </li>
+          <li>
+            <div><b>Refer</b><span>The report says whether the patient needs an eye doctor, and how soon.</span></div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="home-card grades-card">
+        <h2>Severity grades</h2>
+        <ul class="grades">
+          <li><i class="g0">0</i>No DR<em>Routine re-screen</em></li>
+          <li><i class="g1">1</i>Mild<em>Routine re-screen</em></li>
+          <li><i class="g2">2</i>Moderate<em>Refer</em></li>
+          <li><i class="g3">3</i>Severe<em>Urgent referral</em></li>
+          <li><i class="g4">4</i>Proliferative DR<em>Urgent referral</em></li>
+        </ul>
+      </section>
+
+      <p class="note">This tool supports screening by a health worker. It is not a diagnosis and does not replace an
+        examination by an eye doctor.</p>
+    </aside>
+  </div>
+</div>
+
+{% endblock %}
